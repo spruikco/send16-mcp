@@ -1,5 +1,10 @@
 # send16-mcp
 
+[![npm version](https://img.shields.io/npm/v/send16-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/send16-mcp)
+[![npm downloads](https://img.shields.io/npm/dm/send16-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/send16-mcp)
+[![MCP](https://img.shields.io/badge/MCP-server-6E56CF)](https://modelcontextprotocol.io)
+[![license](https://img.shields.io/npm/l/send16-mcp?color=3da639)](./LICENSE)
+
 **The email API your AI agent can actually use.** A [Model Context Protocol](https://modelcontextprotocol.io) server for [Send16](https://send16.com) that gives Claude, Cursor, and any MCP client **79 tools** to send transactional & marketing email, manage contacts, audiences, segments, automations, templates, the inbox, suppressions, and webhooks — from natural language.
 
 It ships a **zero-DNS sandbox sender**, so an agent can send its first real, delivered email in seconds with no domain setup.
