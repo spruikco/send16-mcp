@@ -107,7 +107,7 @@ function formatResponse(result: ApiResponse): string {
 function createServer() {
   const server = new McpServer({
     name: "send16",
-    version: "0.5.6",
+    version: "0.5.7",
   });
 
 // ═══════════════════════════════════════════════════════════════════════════

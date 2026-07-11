@@ -1,0 +1,35 @@
+name: Publish to MCP Registry
+
+# Publishes this server to the official MCP Registry
+# (registry.modelcontextprotocol.io) using GitHub Actions OIDC — no stored
+# credentials, no interactive login. The repo's own identity (spruikco)
+# authorizes the io.github.spruikco/* namespace.
+#
+# Prereq: the npm package (send16-mcp) at the version in server.json must
+# already be published with a matching "mcpName" in its package.json.
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for GitHub OIDC
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+          ./mcp-publisher --help >/dev/null
+
+      - name: Authenticate (GitHub OIDC)
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server.json
+        run: ./mcp-publisher publish

@@ -1,18 +1,18 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.spruikco/send16-mcp",
   "description": "Let AI agents send transactional & marketing email with Send16 — send/schedule email, manage contacts, audiences, segments, automations, templates, inbox, suppressions, and webhooks. Zero-DNS sandbox sender for an instant unattended first send.",
   "repository": {
     "url": "https://github.com/spruikco/send16-mcp",
     "source": "github"
   },
-  "version": "0.5.6",
+  "version": "0.5.7",
   "websiteUrl": "https://send16.com",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "send16-mcp",
-      "version": "0.5.6",
+      "version": "0.5.7",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {

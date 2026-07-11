@@ -1,6 +1,7 @@
 {
   "name": "send16-mcp",
-  "version": "0.5.6",
+  "version": "0.5.7",
+  "mcpName": "io.github.spruikco/send16-mcp",
   "description": "MCP server for Send16 — let AI agents send transactional & marketing email, manage contacts/audiences/segments, automations, templates, inbox, suppressions, and webhooks. 79 tools, stdio + hosted HTTP (mcp.send16.com), zero-DNS sandbox sender.",
   "type": "module",
   "keywords": [
