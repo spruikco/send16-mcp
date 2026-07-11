@@ -1,0 +1,52 @@
+{
+  "name": "send16-mcp",
+  "version": "0.5.6",
+  "description": "MCP server for Send16 — let AI agents send transactional & marketing email, manage contacts/audiences/segments, automations, templates, inbox, suppressions, and webhooks. 79 tools, stdio + hosted HTTP (mcp.send16.com), zero-DNS sandbox sender.",
+  "type": "module",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "email",
+    "transactional-email",
+    "email-api",
+    "send16",
+    "ai-agent",
+    "llm-tools",
+    "agent-tools",
+    "claude",
+    "cursor",
+    "resend-alternative"
+  ],
+  "homepage": "https://send16.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spruikco/send16-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/spruikco/send16-mcp/issues"
+  },
+  "author": "Spruik Co",
+  "license": "MIT",
+  "bin": {
+    "send16-mcp": "./dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --target node18 --external @modelcontextprotocol/sdk --external zod",
+    "dev": "tsx src/index.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,19 @@
+# Smithery (smithery.ai) config for send16-mcp.
+# Lets Smithery index + let users install/run the server with their own key.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - send16ApiKey
+    properties:
+      send16ApiKey:
+        type: string
+        title: Send16 API key
+        description: Your sk_live_... key from https://send16.com/dashboard/developers
+  commandFunction: |
+    (config) => ({
+      command: "npx",
+      args: ["-y", "send16-mcp"],
+      env: { SEND16_API_KEY: config.send16ApiKey }
+    })
