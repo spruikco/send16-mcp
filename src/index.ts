@@ -107,7 +107,7 @@ function formatResponse(result: ApiResponse): string {
 function createServer() {
   const server = new McpServer({
     name: "send16",
-    version: "0.5.7",
+    version: "0.5.8",
   });
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2218,23 +2218,49 @@ async function main() {
       }
 
       const key = keyFromReq(req) || API_KEY;
-      if (!key) {
+      const sessionId = req.headers["mcp-session-id"] as string | undefined;
+
+      // Read the POST body up-front so auth can be gated per JSON-RPC method:
+      // discovery calls (initialize / tools-list / ping / notifications) are
+      // allowed WITHOUT a key so registries and MCP clients can introspect the
+      // server; anything that can touch a workspace (tools/call) still requires
+      // the caller's key. Tool handlers also guard a missing key at apiRequest(),
+      // so a keyless data call can never leak — this just returns a clean 401.
+      const body = req.method === "POST" ? await readBody(req) : undefined;
+      const rpcMethod =
+        body && typeof body === "object" && !Array.isArray(body)
+          ? (body as { method?: string }).method
+          : undefined;
+      const KEYLESS_METHODS = new Set([
+        "initialize",
+        "notifications/initialized",
+        "notifications/cancelled",
+        "ping",
+        "tools/list",
+        "prompts/list",
+        "resources/list",
+        "resources/templates/list",
+        "completion/complete",
+      ]);
+      if (
+        req.method === "POST" &&
+        !KEYLESS_METHODS.has(rpcMethod ?? "") &&
+        !key
+      ) {
         jsonRpcError(
           res,
           401,
           -32001,
-          "Unauthorized: provide a Send16 API key via 'Authorization: Bearer sk_live_...'."
+          "Unauthorized: this call needs a Send16 API key via 'Authorization: Bearer sk_live_...'. (initialize and tools/list work without one for discovery.)"
         );
         return;
       }
 
-      const sessionId = req.headers["mcp-session-id"] as string | undefined;
       try {
-        // Everything runs under the caller's key so each tool's apiRequest()
-        // picks it up from AsyncLocalStorage.
+        // Everything runs under the caller's key (may be empty for keyless
+        // discovery) so each tool's apiRequest() reads it from AsyncLocalStorage.
         await requestApiKey.run(key, async () => {
           if (req.method === "POST") {
-            const body = await readBody(req);
             if (sessionId && transports[sessionId]) {
               await transports[sessionId].handleRequest(req, res, body);
             } else if (!sessionId && isInitializeRequest(body)) {

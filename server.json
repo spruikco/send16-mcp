@@ -6,13 +6,13 @@
     "url": "https://github.com/spruikco/send16-mcp",
     "source": "github"
   },
-  "version": "0.5.7",
+  "version": "0.5.8",
   "websiteUrl": "https://send16.com",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "send16-mcp",
-      "version": "0.5.7",
+      "version": "0.5.8",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {
