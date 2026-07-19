@@ -1615,7 +1615,7 @@ server.tool(
 
 server.tool(
   "send_broadcast",
-  "One-shot broadcast: create a campaign and immediately schedule it to send. Mirrors Resend's one-call broadcast API. Pass either an audienceId, segmentId, topicId, or fully-qualified filter. Provide html OR templateSlug.",
+  "One-shot broadcast: create a campaign and immediately schedule it to send, in a single call. Pass either an audienceId, segmentId, topicId, or fully-qualified filter. Provide html OR templateSlug.",
   {
     name: z.string().min(1).max(255).describe("Internal campaign name"),
     subject: z.string().min(1).max(255),
