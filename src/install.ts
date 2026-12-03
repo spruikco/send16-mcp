@@ -5,11 +5,11 @@
  * Supported hosts:
  *   - Claude Desktop (Mac, Windows, Linux)
  *   - Cursor (.cursor/mcp.json — global, per-user)
- *   - Claude Code (~/.claude/settings.json)
+ *   - Claude Code (~/.claude.json, user scope; same file `claude mcp add -s user` writes)
  *   - Windsurf (~/.codeium/windsurf/mcp_config.json)
  *
  * Usage:
- *   npx send16-mcp install                # interactive — picks detected hosts
+ *   npx send16-mcp install                # every host that looks installed
  *   npx send16-mcp install claude-desktop # specific host only
  *   npx send16-mcp install --api-key sk_live_xxx   # bake key into config
  *
@@ -29,6 +29,8 @@ interface HostTarget {
   configPath: string;
   /** Path inside the JSON tree where `mcpServers` lives */
   serversKey: 'mcpServers' | 'mcp.servers';
+  /** Exists when the host is installed (default: the config file's folder) */
+  detectPath?: string;
 }
 
 const SERVER_NAME = 'send16';
@@ -70,12 +72,14 @@ function getHosts(): HostTarget[] {
     serversKey: 'mcpServers',
   });
 
-  // Claude Code — settings.json
+  // Claude Code — user-scoped servers live in ~/.claude.json (NOT
+  // ~/.claude/settings.json, which Claude Code never reads mcpServers from).
   hosts.push({
     id: 'claude-code',
     name: 'Claude Code',
-    configPath: join(home, '.claude/settings.json'),
+    configPath: join(home, '.claude.json'),
     serversKey: 'mcpServers',
+    detectPath: join(home, '.claude'),
   });
 
   // Windsurf
@@ -123,10 +127,10 @@ function printHelp(): void {
 Usage:
   npx send16-mcp install [hosts...] [--api-key sk_live_xxx] [--dry-run]
 
-Hosts (default: install into every detected host):
+Hosts (default: every host whose config folder already exists):
   claude-desktop   Claude Desktop (Mac / Windows / Linux)
   cursor           Cursor (global ~/.cursor/mcp.json)
-  claude-code      Claude Code (~/.claude/settings.json)
+  claude-code      Claude Code (~/.claude.json, user scope)
   windsurf         Windsurf (~/.codeium/windsurf/mcp_config.json)
 
 Options:
@@ -162,16 +166,19 @@ export async function runInstall(rawArgs: string[]): Promise<void> {
       `\nNo API key provided.\n\n` +
       `Pass one with --api-key sk_live_xxx, or set SEND16_API_KEY in your\n` +
       `environment and re-run. Get a free key at:\n` +
-      `  https://send16.com/dashboard/developers\n` +
+      `  https://app.send16.com/dashboard/developers\n` +
       `  npx create-send16\n\n`,
     );
     process.exit(1);
   }
 
   const allHosts = getHosts();
+  // Named hosts are installed even if not detected; otherwise only touch
+  // hosts that look installed, so we don't create config dirs for apps the
+  // user doesn't have.
   const targets = args.hosts
     ? allHosts.filter((h) => args.hosts!.includes(h.id))
-    : allHosts;
+    : allHosts.filter((h) => existsSync(h.detectPath ?? dirname(h.configPath)));
 
   if (args.hosts && targets.length === 0) {
     process.stderr.write(`! Unknown host(s): ${args.hosts.join(', ')}\n`);
@@ -179,7 +186,17 @@ export async function runInstall(rawArgs: string[]): Promise<void> {
     process.exit(1);
   }
 
-  process.stdout.write(`\nSend16 MCP install — ${targets.length} host(s)\n\n`);
+  if (targets.length === 0) {
+    process.stderr.write(
+      `! No supported MCP hosts found. Name one to install anyway:\n` +
+      `  npx send16-mcp install ${allHosts.map((h) => h.id).join(' | ')}\n` +
+      `Claude Code users can also run:\n` +
+      `  claude mcp add send16 -s user -e SEND16_API_KEY=sk_live_xxx -- npx -y send16-mcp\n`,
+    );
+    process.exit(1);
+  }
+
+  process.stdout.write(`\nSend16 MCP install: ${targets.length} host(s)\n\n`);
 
   const serverConfig = {
     command: 'npx',
@@ -215,11 +232,11 @@ export async function runInstall(rawArgs: string[]): Promise<void> {
     installed++;
   }
 
-  process.stdout.write(`\nDone — ${installed} installed, ${skipped} already up-to-date.\n`);
+  process.stdout.write(`\nDone: ${installed} installed, ${skipped} already up-to-date.\n`);
   if (installed > 0 && !args.dryRun) {
     process.stdout.write(
       `\nNext: restart the host application(s) so they pick up the new MCP server.\n` +
-      `Test it: ask the agent "list my Send16 domains" — it should call the\n` +
+      `Test it: ask the agent "list my Send16 domains". It should call the\n` +
       `mcp__send16__list_domains tool.\n\n`,
     );
   }
