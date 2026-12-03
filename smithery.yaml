@@ -10,7 +10,7 @@ startCommand:
       send16ApiKey:
         type: string
         title: Send16 API key
-        description: Your sk_live_... key from https://send16.com/dashboard/developers
+        description: Your sk_live_... key from https://app.send16.com/dashboard/developers
   commandFunction: |
     (config) => ({
       command: "npx",
